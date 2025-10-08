@@ -1,15 +1,34 @@
+using CadastraAqui.Api.Configurations;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAngularDev",
+        policy =>
+        {
+            policy
+                .WithOrigins("http://localhost:4200") // endereço do seu frontend
+                .AllowAnyHeader()
+                .AllowAnyMethod();
+        });
+});
+
+builder.Services
+       .AddInfra()
+       .AddMediatRConfiguration()
+       .AddAutoMapperConfiguration();
 
 builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+app.UseCors("AllowAngularDev");
+
+app.UseMiddleware<ExceptionMiddleware>();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
